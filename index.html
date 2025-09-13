@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Skibidi Toilet — Dance Party</title>
+  <style>
+    :root{--bg:#0f1724;--accent:#ffd166;--toilet:#f4f4f8;--seat:#dbe2ef}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial;color:#e6eef8;background:linear-gradient(180deg,var(--bg),#071026);display:grid;place-items:center}
+    .stage{width:100%;max-width:960px;padding:32px;box-sizing:border-box;text-align:center}
+    h1{font-size:2rem;margin:0 0 8px;color:var(--accent);text-shadow:0 6px 20px rgba(0,0,0,.6)}
+    p.lead{margin:0 0 20px;opacity:.9}
+
+    /* The toilet character */
+    .toilet-wrap{position:relative;width:320px;height:360px;margin:18px auto 10px;transform-origin:50% 80%}
+    .toilet{position:absolute;left:50%;top:40%;transform:translateX(-50%);width:240px;height:240px}
+
+    /* Tank */
+    .tank{position:absolute;left:50%;top:0;transform:translateX(-50%);width:180px;height:110px;background:var(--toilet);border-radius:18px;border:6px solid rgba(0,0,0,.08);box-shadow:0 12px 40px rgba(2,6,23,.6) inset}
+    .tank::after{content:'';position:absolute;left:16px;top:16px;width:20px;height:20px;border-radius:4px;background:#b9c6d9}
+
+    /* Bowl */
+    .bowl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:220px;height:140px;background:var(--toilet);border-radius:60px 60px 40px 40px;border:6px solid rgba(0,0,0,.08);overflow:visible}
+    .seat{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:180px;height:86px;border-radius:60px;background:var(--seat);box-shadow:0 6px 20px rgba(2,6,23,.35)}
+
+    /* Face */
+    .eye{position:absolute;width:28px;height:28px;background:#0b1020;border-radius:50%;top:44px}
+    .eye.left{left:72px}
+    .eye.right{right:72px}
+    .mouth{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:120px;height:36px;border-radius:40px 40px 36px 36px;background:linear-gradient(180deg,#0b1020,#371a3a);box-shadow:inset 0 -6px 12px rgba(255,255,255,.03)}
+
+    /* Arms */
+    .arm{position:absolute;top:78px;width:18px;height:86px;background:var(--toilet);left:0;border-radius:14px;transform-origin:top center}
+    .arm.left{left:-24px;transform:rotate(-10deg)}
+    .arm.right{right:-24px;left:auto;transform:rotate(10deg)}
+
+    /* Legs */
+    .leg{position:absolute;width:26px;height:84px;background:linear-gradient(180deg,#dfe7ef,#bfcbdc);bottom:-28px;border-radius:12px}
+    .leg.left{left:56px}
+    .leg.right{right:56px}
+
+    /* Little flush handle */
+    .handle{position:absolute;right:8px;top:26px;width:40px;height:14px;background:#c7d2e6;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+    /* Ground */
+    .shadow{height:28px;width:70%;max-width:420px;background:radial-gradient(ellipse at center, rgba(0,0,0,.45), rgba(0,0,0,0));border-radius:50%;margin:20px auto;opacity:.7}
+
+    /* Controls */
+    .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+    .btn{background:linear-gradient(180deg,#25394f,#1b2b3d);border:0;color:#eaf4ff;padding:10px 14px;border-radius:10px;cursor:pointer;box-shadow:0 8px 24px rgba(2,6,23,.6)}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,.06)}
+
+    /* Animations */
+    @keyframes bop { 0%{transform: translateY(0) rotate(0)} 25%{transform: translateY(-10px) rotate(-3deg)} 50%{transform: translateY(0) rotate(3deg)} 75%{transform: translateY(-6px) rotate(-2deg)} 100%{transform: translateY(0) rotate(0)} }
+    @keyframes swayArm { 0%{transform:rotate(-10deg)} 50%{transform:rotate(18deg)} 100%{transform:rotate(-10deg)} }
+    .dancing{animation: bop .8s ease-in-out infinite}
+    .arm.left.dance{animation: swayArm .6s ease-in-out infinite}
+    .arm.right.dance{animation: swayArm .6s ease-in-out .2s ease-in-out infinite}
+
+    /* Confetti */
+    .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .confetti i{position:absolute;width:10px;height:16px;opacity:0;transform:translateY(-20vh) rotate(0);animation:fall 3s linear infinite}
+    @keyframes fall{0%{opacity:1;transform:translateY(-10vh) rotate(0)}100%{opacity:1;transform:translateY(110vh) rotate(720deg)}}
+
+    /* Fun responsive */
+    @media (max-width:520px){.toilet-wrap{width:240px;height:280px}.stage{padding:18px}} 
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <h1>Skibidi Toilet 🎵🚽</h1>
+    <p class="lead">A silly dancing toilet that says/skibidis along. Click the controls, tap the handle, and make it party.</p>
+
+    <div class="toilet-wrap" id="toiletWrap">
+      <div class="toilet" id="toilet">
+        <div class="tank" id="tank">
+          <div class="handle" id="handle" title="Pull to flush">🔔</div>
+        </div>
+        <div class="bowl">
+          <div class="seat"></div>
+          <div class="eye left"></div>
+          <div class="eye right"></div>
+          <div class="mouth"></div>
+        </div>
+        <div class="arm left" id="armL"></div>
+        <div class="arm right" id="armR"></div>
+        <div class="leg left"></div>
+        <div class="leg right"></div>
+      </div>
+      <div class="shadow" id="shadow"></div>
+      <div class="confetti" id="confetti"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="danceBtn">Start Dancing</button>
+      <button class="btn secondary" id="singBtn">Say "Skibidi"</button>
+      <button class="btn secondary" id="beatBtn">Toggle Beat</button>
+      <button class="btn" id="randomizeBtn">Randomize Pose</button>
+    </div>
+
+    <small style="opacity:.7;display:block;margin-top:12px">Tip: use headphones and press the beat for extra wobble.</small>
+  </main>
+
+  <script>
+    // Elements
+    const toilet = document.getElementById('toilet');
+    const toiletWrap = document.getElementById('toiletWrap');
+    const armL = document.getElementById('armL');
+    const armR = document.getElementById('armR');
+    const danceBtn = document.getElementById('danceBtn');
+    const singBtn = document.getElementById('singBtn');
+    const beatBtn = document.getElementById('beatBtn');
+    const randomizeBtn = document.getElementById('randomizeBtn');
+    const handle = document.getElementById('handle');
+    const confettiRoot = document.getElementById('confetti');
+
+    let dancing=false;
+    let beatOn=false;
+    let audioCtx=null;
+    let beatOsc=null;
+    let beatInterval=null;
+
+    // Confetti generator (lightweight)
+    function spawnConfetti(){
+      confettiRoot.innerHTML='';
+      const colors=['#ffd166','#ef476f','#06d6a0','#118ab2','#073b4c'];
+      for(let i=0;i<24;i++){
+        const el=document.createElement('i');
+        const left = Math.random()*100;
+        el.style.left = left + '%';
+        el.style.top = (Math.random()*8 - 8) + 'vh';
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        el.style.transform = `rotate(${Math.random()*360}deg)`;
+        el.style.animationDuration = (2.2 + Math.random()*2)+'s';
+        el.style.opacity = 0.95;
+        confettiRoot.appendChild(el);
+      }
+    }
+
+    // Dance toggle
+    danceBtn.addEventListener('click', ()=>{
+      dancing = !dancing;
+      if(dancing){
+        toilet.classList.add('dancing');
+        armL.classList.add('dance');
+        armR.classList.add('dance');
+        danceBtn.textContent='Stop Dancing';
+        spawnConfetti();
+      } else {
+        toilet.classList.remove('dancing');
+        armL.classList.remove('dance');
+        armR.classList.remove('dance');
+        danceBtn.textContent='Start Dancing';
+        confettiRoot.innerHTML='';
+      }
+    });
+
+    // Speak using SpeechSynthesis (safe, no external audio)
+    singBtn.addEventListener('click', ()=>{
+      const s = window.speechSynthesis;
+      if(!s) return alert('Speech synthesis not supported in this browser.');
+      const u1 = new SpeechSynthesisUtterance('Skibidi toilet! Skibidi bop bop!');
+      u1.rate=1.05; u1.pitch=1.3;
+      s.cancel(); s.speak(u1);
+    });
+
+    // WebAudio beat with subtle wobble
+    beatBtn.addEventListener('click', async ()=>{
+      if(!audioCtx){
+        audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      }
+      beatOn = !beatOn;
+      beatBtn.textContent = beatOn ? 'Stop Beat' : 'Toggle Beat';
+      if(beatOn){
+        beatOsc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        beatOsc.type='sine';
+        beatOsc.frequency.value = 100;
+        gain.gain.value = 0.0025;
+        beatOsc.connect(gain).connect(audioCtx.destination);
+        beatOsc.start();
+        // rhythm: pulse the toilet with a CSS transform to the beat
+        let kick = ()=>{
+          toilet.style.transform = 'translateY(-6px) rotate(-2deg)';
+          setTimeout(()=>{ toilet.style.transform = ''; },140);
+        }
+        beatInterval = setInterval(()=>{ kick(); }, 420);
+      } else {
+        if(beatOsc) try{beatOsc.stop(); beatOsc.disconnect();}catch(e){}
+        clearInterval(beatInterval); beatInterval=null;
+        toilet.style.transform='';
+      }
+    });
+
+    // Random pose (quick fun)
+    randomizeBtn.addEventListener('click', ()=>{
+      const rot = (Math.random()*30 - 15).toFixed(1);
+      const tx = (Math.random()*12 - 6).toFixed(1);
+      toilet.style.transform = `translateX(${tx}px) rotate(${rot}deg)`;
+      setTimeout(()=>{ toilet.style.transform=''; }, 900);
+      spawnConfetti();
+    });
+
+    // Flush handle: quick 'whoosh' + wobble + confetti
+    handle.addEventListener('click', ()=>{
+      // small animation
+      handle.animate([{transform:'translateY(0)'},{transform:'translateY(8px)'},{transform:'translateY(0)'}],{duration:420,iterations:1,easing:'ease-out'});
+      // whoosh: synth
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type='triangle'; o.frequency.value=320; g.gain.value=0.02;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + .45);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + .45);
+      setTimeout(()=>{ try{o.stop()}catch(e){} },480);
+
+      // wobble toilet rapidly
+      toilet.animate([
+        {transform:'translateX(0) rotate(0)'},
+        {transform:'translateX(-8px) rotate(-8deg)'},
+        {transform:'translateX(8px) rotate(8deg)'},
+        {transform:'translateX(0) rotate(0)'}
+      ],{duration:640,iterations:1,easing:'cubic-bezier(.2,.9,.2,1)'});
+
+      spawnConfetti();
+      // small spoken react
+      const s = window.speechSynthesis;
+      if(s){ const u=new SpeechSynthesisUtterance('Whoosh!'); u.rate=1.2; s.speak(u); }
+    });
+
+    // tiny interaction: click to wink/mouth change
+    toilet.addEventListener('click', (e)=>{
+      // avoid triggering when clicking buttons inside
+      if(e.target.closest('.btn')||e.target.closest('.handle')) return;
+      // quick mouth morph
+      const mouth = toilet.querySelector('.mouth');
+      mouth.animate([
+        {transform:'scaleY(1)'}, {transform:'scaleY(.2)'}, {transform:'scaleY(1)'}
+      ],{duration:420,iterations:1});
+    });
+
+    // Accessibility: keyboard shortcuts
+    document.addEventListener('keydown', (e)=>{
+      if(e.key===' '){ e.preventDefault(); danceBtn.click(); }
+      if(e.key==='b') beatBtn.click();
+      if(e.key==='s') singBtn.click();
+      if(e.key==='r') randomizeBtn.click();
+    });
+
+    // initial confetti scatter
+    spawnConfetti();
+
+    // small safety: stop audio on page hide
+    document.addEventListener('visibilitychange', ()=>{ if(document.hidden && audioCtx && audioCtx.state!=='closed') audioCtx.suspend().catch(()=>{}); else if(audioCtx) audioCtx.resume().catch(()=>{}); });
+  </script>
+</body>
+</html>
